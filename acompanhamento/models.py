@@ -28,6 +28,7 @@ class Medico(models.Model):
     tipo_perfil = models.CharField(max_length=10, choices=TIPO_PERFIL_CHOICES)
     senha_hash = models.CharField(max_length=255)
     foto_perfil_url = models.URLField(blank=True, null=True)
+    is_active = models.BooleanField(default=False, verbose_name="Aprovado pelo Admin")
     locais_atendimento = models.ManyToManyField(LocalAtendimento, related_name='medicos')
     criado_em = models.DateTimeField(auto_now_add=True)
 
@@ -40,6 +41,7 @@ class Paciente(models.Model):
     nome_completo = models.CharField(max_length=200)
     cartao_sus = models.CharField(max_length=15, blank=True, null=True)
     cpf = models.CharField(max_length=11, unique=True)
+    email = models.EmailField(blank=True, null=True)
     data_nascimento = models.DateField()
     cep = models.CharField(max_length=8)
     endereco = models.CharField(max_length=255)

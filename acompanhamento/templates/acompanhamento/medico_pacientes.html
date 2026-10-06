@@ -3,6 +3,8 @@
 
 {% block title %}Cicatrize Bem — Pacientes{% endblock %}
 
+{% block frame_class %}web-frame{% endblock %}
+
 {% block content %}
 <!-- Cabeçalho Superior -->
 <div class="app-header">
@@ -17,12 +19,16 @@
     <div class="header-title-sub">{{ pacientes|length }} paciente{{ pacientes|length|pluralize }} no sistema</div>
   </div>
 
-  <a href="{% url 'acompanhamento:medico_nova_cirurgia' %}" style="width: 32px; height: 32px; border-radius: 50%; background-color: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; text-decoration: none;" title="Nova Cirurgia">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-      <line x1="12" y1="5" x2="12" y2="19"></line>
-      <line x1="5" y1="12" x2="19" y2="12"></line>
-    </svg>
-  </a>
+  <div style="display: flex; gap: 8px;">
+    <a href="{% url 'acompanhamento:medico_novo_paciente' %}" style="width: 32px; height: 32px; border-radius: 50%; background-color: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; text-decoration: none;" title="Novo Paciente">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="8.5" cy="7" r="4"></circle>
+        <line x1="20" y1="8" x2="20" y2="14"></line>
+        <line x1="23" y1="11" x2="17" y2="11"></line>
+      </svg>
+    </a>
+  </div>
 </div>
 
 <div class="app-content" style="padding: 14px 16px 90px;">
@@ -38,68 +44,48 @@
   </div>
 
   <!-- Lista de Pacientes -->
-  <div id="pacientes-lista" style="display: flex; flex-direction: column; gap: 12px;">
-    {% if pacientes %}
-      {% for pac in pacientes %}
-        <div class="card card-paciente" data-texto="{{ pac.nome_completo|lower }} {{ pac.cpf }} {{ pac.municipio|lower }}" style="padding: 14px 16px; transition: transform 0.15s ease;">
-          <div style="display: flex; gap: 12px; align-items: flex-start;">
-            <!-- Avatar Inicial -->
-            <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--secondary-light), #DCEAF8); color: var(--secondary); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; flex-shrink: 0;">
-              {{ pac.nome_completo|slice:":1"|upper }}
-            </div>
-
-            <!-- Dados -->
-            <div style="flex: 1; min-width: 0;">
-              <div style="font-size: 15px; font-weight: 800; color: var(--secondary); line-height: 1.2; margin-bottom: 2px;">
+  <div style="background-color: white; border: 1px solid var(--border); border-radius: var(--radius-md); overflow-x: auto; box-shadow: var(--shadow-sm);">
+    <table class="patient-table" id="pacientes-lista">
+      <thead>
+        <tr>
+          <th>Paciente</th>
+          <th>CPF</th>
+          <th>Telefone</th>
+          <th>Email</th>
+          <th>Nascimento</th>
+          <th>Cidade</th>
+          <th>Última Atividade</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% if pacientes %}
+        {% for pac in pacientes %}
+          <tr class="patient-row" data-texto="{{ pac.nome_completo|lower }} {{ pac.cpf }} {{ pac.municipio|lower }}" onclick="window.location.href='{% url 'acompanhamento:medico_paciente_historico' pac.id %}'">
+            <td>
+              <div style="font-weight: 700; color: var(--secondary); display: flex; align-items: center; gap: 8px;">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--secondary-light), #DCEAF8); color: var(--secondary); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0;">
+                  {{ pac.nome_completo|slice:":1"|upper }}
+                </div>
                 {{ pac.nome_completo }}
               </div>
-              
-              <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
-                <span>📍 {{ pac.municipio|default:"Pará" }}</span>
-                <span>•</span>
-                <span>CPF: {{ pac.cpf }}</span>
-              </div>
-
-              <!-- Cirurgias Ativas do Paciente -->
-              {% with cirurgias=pac.cirurgias.all %}
-                {% if cirurgias %}
-                  {% for c in cirurgias %}
-                    <div style="background-color: #F8FAFC; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; margin-top: 6px; font-size: 12px;">
-                      <div style="font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        ✂️ {{ c.tipo_cirurgia }}
-                      </div>
-                      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                        <span style="color: var(--text-muted); font-size: 11px;">
-                          Cirurgia em: {{ c.data_cirurgia|date:"d/m/Y" }}
-                        </span>
-                        <span class="step-badge" style="
-                          {% if c.status == 'a_ser_avaliado' %}background-color: #FED7AA; color: #C2410C;
-                          {% elif c.status == 'em_acompanhamento' %}background-color: #BAE6FD; color: #0284C7;
-                          {% elif c.status == 'alta' %}background-color: #BBF7D0; color: #166534;
-                          {% else %}background-color: #E2E8F0; color: #475569;{% endif %}
-                          font-size: 10px; font-weight: 700; padding: 2px 8px;">
-                          {{ c.get_status_display }}
-                        </span>
-                      </div>
-                    </div>
-                  {% endfor %}
-                {% else %}
-                  <div style="margin-top: 6px;">
-                    <a href="{% url 'acompanhamento:medico_nova_cirurgia' %}?paciente_id={{ pac.id }}" style="font-size: 11px; font-weight: 700; color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 3px;">
-                      + Vincular Cirurgia Dermatológica
-                    </a>
-                  </div>
-                {% endif %}
-              {% endwith %}
-            </div>
-          </div>
-        </div>
-      {% endfor %}
-    {% else %}
-      <div style="text-align: center; padding: 40px 16px;">
-        <p style="color: var(--text-muted); font-size: 14px;">Nenhum paciente cadastrado ainda.</p>
-      </div>
-    {% endif %}
+            </td>
+            <td>{{ pac.cpf }}</td>
+            <td>{{ pac.telefone|default:"-" }}</td>
+            <td>{{ pac.email|default:"contato@paciente.com" }}</td>
+            <td>{{ pac.data_nascimento|date:"d/m/Y" }}</td>
+            <td>{{ pac.municipio|default:"-" }}</td>
+            <td>{{ pac.criado_em|date:"d/m/Y" }}</td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px;">
+            Nenhum paciente cadastrado ainda.
+          </td>
+        </tr>
+      {% endif %}
+      </tbody>
+    </table>
   </div>
 </div>
 {% endblock %}
@@ -131,13 +117,7 @@
     <span>Mensagens</span>
   </a>
 
-  <a href="{% url 'acompanhamento:medico_alertas' %}" class="nav-item">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-    </svg>
-    <span>Alertas</span>
-  </a>
+
 
   <a href="{% url 'acompanhamento:medico_perfil' %}" class="nav-item">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -153,11 +133,11 @@
 <script>
   function filtrarPacientes() {
     const termo = document.getElementById('busca-pacientes').value.toLowerCase();
-    const cards = document.querySelectorAll('.card-paciente');
+    const cards = document.querySelectorAll('.patient-row');
     cards.forEach(card => {
       const texto = card.getAttribute('data-texto') || '';
       if (texto.includes(termo)) {
-        card.style.display = 'block';
+        card.style.display = '';
       } else {
         card.style.display = 'none';
       }

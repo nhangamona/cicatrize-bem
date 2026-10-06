@@ -32,6 +32,20 @@
   <form method="POST" action="{% url 'acompanhamento:cadastro_medico' %}">
     {% csrf_token %}
 
+    {% if form.errors %}
+      <div style="background-color: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 13px;">
+        <strong>Erro no cadastro:</strong> Verifique os campos abaixo.<br>
+        {% for field in form %}
+          {% for error in field.errors %}
+            - {{ field.label }}: {{ error }}<br>
+          {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+          - {{ error }}<br>
+        {% endfor %}
+      </div>
+    {% endif %}
+
     <!-- Nome completo -->
     <div class="form-group">
       <label class="form-label">Nome completo</label>

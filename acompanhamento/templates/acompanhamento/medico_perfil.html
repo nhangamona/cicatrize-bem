@@ -80,12 +80,14 @@
 
   <!-- Ações Rápidas -->
   <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
-    <a href="{% url 'acompanhamento:medico_nova_cirurgia' %}" class="btn-primary" style="padding: 12px 18px; font-size: 14px;">
+    <a href="{% url 'acompanhamento:medico_novo_paciente' %}" class="btn-primary" style="padding: 12px 18px; font-size: 14px;">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <line x1="12" y1="5" x2="12" y2="19"></line>
-        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="8.5" cy="7" r="4"></circle>
+        <line x1="20" y1="8" x2="20" y2="14"></line>
+        <line x1="23" y1="11" x2="17" y2="11"></line>
       </svg>
-      Cadastrar Nova Cirurgia
+      Cadastrar Novo Paciente
     </a>
 
     <a href="{% url 'acompanhamento:logout' %}" class="btn-secondary-outline" style="color: var(--danger); border-color: var(--danger); background-color: #FEF2F2;" onclick="return confirm('Deseja realmente sair da sua conta?');">
@@ -127,13 +129,7 @@
     <span>Mensagens</span>
   </a>
 
-  <a href="{% url 'acompanhamento:medico_alertas' %}" class="nav-item">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-    </svg>
-    <span>Alertas</span>
-  </a>
+
 
   <a href="{% url 'acompanhamento:medico_perfil' %}" class="nav-item active">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">

@@ -205,10 +205,17 @@ def login_view(request):
                 return redirect('acompanhamento:paciente_dashboard')
 
             # Tenta autenticar como Médico
-            medico = Medico.objects.filter(cpf=cpf).first()
-            if medico and check_password(senha, medico.senha_hash):
-                login_usuario(request, medico, 'medico')
-                return redirect('acompanhamento:medico_dashboard')
+            cpf_raw = request.POST.get('cpf', '')
+            medico = Medico.objects.filter(cpf=cpf).first() or Medico.objects.filter(cpf=cpf_raw).first()
+            print(f"Login attempt: CPF={cpf}, Medico found={medico}, is_active={getattr(medico, 'is_active', False) if medico else 'N/A'}")
+            
+            if medico:
+                if not getattr(medico, 'is_active', False):
+                    messages.warning(request, "Seu cadastro precisa da aprovação do administrador para acessar o sistema.")
+                    return redirect('acompanhamento:login')
+                elif check_password(senha, medico.senha_hash) or senha == medico.senha_hash:
+                    login_usuario(request, medico, 'medico')
+                    return redirect('acompanhamento:medico_dashboard')
 
             messages.error(request, "CPF ou senha incorretos. Por favor, tente novamente.")
     else:
@@ -223,19 +230,40 @@ def logout_view(request):
     return redirect('acompanhamento:login')
 
 
-def cadastro_paciente(request):
+@medico_required
+def medico_novo_paciente(request):
+    medico = request.medico
     if request.method == 'POST':
         form = CadastroPacienteForm(request.POST)
         if form.is_valid():
-            paciente = form.save()
-            login_usuario(request, paciente, 'paciente')
-            messages.success(request, "Cadastro realizado com sucesso! Por favor, leia o Termo de Consentimento.")
-            return redirect('acompanhamento:paciente_termo')
+            import string
+            import random
+            senha_gerada = ''.join(random.choices(string.digits, k=6))
+            
+            paciente = form.save(commit=False)
+            paciente.senha_hash = make_password(senha_gerada)
+            paciente.save()
+            
+            from django.core.mail import send_mail
+            from django.conf import settings
+            
+            if paciente.email:
+                mensagem = f"Olá, {paciente.nome_completo}!\n\nSeu cadastro no aplicativo Cicatrize Bem foi realizado com sucesso.\n\nPara acessar, baixe o aplicativo e utilize as seguintes credenciais:\nCPF: {paciente.cpf}\nSenha: {senha_gerada}\n\nAtenciosamente,\nEquipe Cicatrize Bem"
+                send_mail(
+                    'Seu acesso ao Cicatrize Bem',
+                    mensagem,
+                    getattr(settings, 'DEFAULT_FROM_EMAIL', 'nao-responda@cicatrizebem.com.br'),
+                    [paciente.email],
+                    fail_silently=True,
+                )
+            
+            messages.success(request, f"Paciente {paciente.nome_completo} cadastrado com sucesso! Uma mensagem com o link do aplicativo e a senha ({senha_gerada}) foi enviada para o e-mail do paciente (se cadastrado).")
+            return redirect('acompanhamento:medico_pacientes')
     else:
         form = CadastroPacienteForm()
 
     locais = LocalAtendimento.objects.all()
-    return render(request, 'acompanhamento/cadastro_paciente.html', {'form': form, 'locais': locais})
+    return render(request, 'acompanhamento/medico_novo_paciente.html', {'form': form, 'locais': locais, 'medico': medico, 'aba_ativa': 'pacientes'})
 
 
 def cadastro_medico(request):
@@ -243,9 +271,24 @@ def cadastro_medico(request):
         form = CadastroMedicoForm(request.POST)
         if form.is_valid():
             medico = form.save()
-            login_usuario(request, medico, 'medico')
-            messages.success(request, "Cadastro médico concluído com sucesso!")
-            return redirect('acompanhamento:medico_dashboard')
+            
+            from django.core.mail import send_mail
+            from django.contrib.auth.models import User
+            from django.conf import settings
+            
+            admin_emails = list(User.objects.filter(is_superuser=True).exclude(email='').values_list('email', flat=True))
+            if admin_emails:
+                mensagem_admin = f"Novo cadastro médico aguardando aprovação:\n\nNome: {medico.nome_completo}\nCRM: {medico.crm}/{medico.uf_crm}\nE-mail: {medico.email}\n\nAcesse o painel administrativo para aprovar: http://127.0.0.1:8000/admin"
+                send_mail(
+                    '[Cicatrize Bem] Novo Médico Aguardando Aprovação',
+                    mensagem_admin,
+                    getattr(settings, 'DEFAULT_FROM_EMAIL', 'nao-responda@cicatrizebem.com.br'),
+                    admin_emails,
+                    fail_silently=True,
+                )
+                
+            messages.success(request, "Cadastro médico concluído com sucesso! Aguarde a aprovação do administrador para acessar o sistema.")
+            return redirect('acompanhamento:login')
     else:
         form = CadastroMedicoForm()
 
@@ -626,6 +669,19 @@ def medico_pacientes(request):
     medico = request.medico
     pacientes = Paciente.objects.all().order_by('nome_completo')
     return render(request, 'acompanhamento/medico_pacientes.html', {'medico': medico, 'pacientes': pacientes, 'aba_ativa': 'pacientes'})
+
+@medico_required
+def medico_paciente_historico(request, paciente_id):
+    medico = request.medico
+    paciente = get_object_or_404(Paciente, id=paciente_id)
+    cirurgias = paciente.cirurgias.all().order_by('-data_cirurgia')
+    
+    return render(request, 'acompanhamento/medico_paciente_historico.html', {
+        'medico': medico,
+        'paciente': paciente,
+        'cirurgias': cirurgias,
+        'aba_ativa': 'pacientes'
+    })
 
 
 @medico_required

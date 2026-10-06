@@ -7,7 +7,7 @@ urlpatterns = [
     path('', views.home_redirect, name='home'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
-    path('cadastro/paciente/', views.cadastro_paciente, name='cadastro_paciente'),
+    path('medico/paciente/novo/', views.medico_novo_paciente, name='medico_novo_paciente'),
     path('cadastro/medico/', views.cadastro_medico, name='cadastro_medico'),
     
     # Paciente
@@ -23,6 +23,7 @@ urlpatterns = [
     path('medico/avaliacao/<uuid:etapa_id>/', views.medico_avaliacao, name='medico_avaliacao'),
     path('medico/cirurgia/nova/', views.medico_nova_cirurgia, name='medico_nova_cirurgia'),
     path('medico/pacientes/', views.medico_pacientes, name='medico_pacientes'),
+    path('medico/pacientes/<uuid:paciente_id>/', views.medico_paciente_historico, name='medico_paciente_historico'),
     path('medico/mensagens/', views.medico_mensagens, name='medico_mensagens'),
     path('medico/mensagens/<uuid:cirurgia_id>/', views.medico_mensagens_chat, name='medico_mensagens_chat'),
     path('medico/alertas/', views.medico_alertas, name='medico_alertas'),

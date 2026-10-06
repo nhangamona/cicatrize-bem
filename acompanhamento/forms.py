@@ -41,10 +41,9 @@ class LoginForm(forms.Form):
 
 
 class CadastroPacienteForm(forms.ModelForm):
-    senha = forms.CharField(
-        widget=forms.PasswordInput(attrs={'class': 'form-input', 'placeholder': 'Crie uma senha', 'id': 'senha'}),
-        min_length=6
-    )
+    cpf = forms.CharField(max_length=14, widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Digite seu CPF'}))
+    cep = forms.CharField(max_length=10, widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Digite o CEP'}))
+    telefone = forms.CharField(max_length=20, widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': '(00) 00000-0000'}))
 
     class Meta:
         model = Paciente
@@ -77,14 +76,13 @@ class CadastroPacienteForm(forms.ModelForm):
 
     def save(self, commit=True):
         paciente = super().save(commit=False)
-        senha = self.cleaned_data['senha']
-        paciente.senha_hash = make_password(senha)
         if commit:
             paciente.save()
         return paciente
 
 
 class CadastroMedicoForm(forms.ModelForm):
+    cpf = forms.CharField(max_length=14, widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Digite seu CPF'}))
     senha = forms.CharField(
         widget=forms.PasswordInput(attrs={'class': 'form-input', 'placeholder': 'Crie uma senha', 'id': 'senha'}),
         min_length=8

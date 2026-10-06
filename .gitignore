@@ -1,7 +1,13 @@
-venv/
+# Gitignore for Django project
 .venv/
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.sqlite3
+/media/
+/staticfiles/
 .env
-db.sqlite3
-media/
+.DS_Store
+.idea/
+.vscode/

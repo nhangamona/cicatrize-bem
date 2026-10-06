@@ -1,0 +1,11 @@
+t=2026-10-06T13:11:14-0300 lvl=info msg="no configuration paths supplied"
+t=2026-10-06T13:11:14-0300 lvl=info msg="using configuration at default config path" path=/home/laurinda-nhaga-mona/.config/ngrok/ngrok.yml
+t=2026-10-06T13:11:14-0300 lvl=info msg="open config file" path=/home/laurinda-nhaga-mona/.config/ngrok/ngrok.yml err=<nil>
+t=2026-10-06T13:11:14-0300 lvl=info msg="FIPS 140 mode" enabled=false
+t=2026-10-06T13:11:14-0300 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
+t=2026-10-06T13:11:16-0300 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="authentication failed: This ngrok session is not authenticated. ngrok requires an account and a valid credential to start a session.\n\nSign up for an account: https://dashboard.ngrok.com/signup\nGet your credential: https://dashboard.ngrok.com/get-started/your-authtoken\r\n\r\nERR_NGROK_4018\r\n"
+t=2026-10-06T13:11:16-0300 lvl=eror msg="session closing" obj=tunnels.session err="authentication failed: This ngrok session is not authenticated. ngrok requires an account and a valid credential to start a session.\n\nSign up for an account: https://dashboard.ngrok.com/signup\nGet your credential: https://dashboard.ngrok.com/get-started/your-authtoken\r\n\r\nERR_NGROK_4018\r\n"
+t=2026-10-06T13:11:16-0300 lvl=info msg="INFO received stop request obj=app stopReq=\"{err:{Remote:true Inner:{Inner:0x3182699461e0}} restart:false}\""
+t=2026-10-06T13:11:16-0300 lvl=info msg="ERROR terminating with error obj=app err=\"authentication failed: This ngrok session is not authenticated. ngrok requires an account and a valid credential to start a session.\\n\\nSign up for an account: https://dashboard.ngrok.com/signup\\nGet your credential: https://dashboard.ngrok.com/get-started/your-authtoken\\r\\n\\r\\nERR_NGROK_4018\\r\\n\""
+t=2026-10-06T13:11:16-0300 lvl=crit msg="command failed" err="authentication failed: This ngrok session is not authenticated. ngrok requires an account and a valid credential to start a session.\n\nSign up for an account: https://dashboard.ngrok.com/signup\nGet your credential: https://dashboard.ngrok.com/get-started/your-authtoken\r\n\r\nERR_NGROK_4018\r\n"
+t=2026-10-06T13:11:16-0300 lvl=info msg="no more state changes" obj=tunnels.session
