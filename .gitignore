@@ -12,13 +12,17 @@ __pycache__/
 .idea/
 .vscode/
 
-# Mobile (Capacitor)
+# Mobile (React Native / Expo)
 mobile/node_modules/
-mobile/android/.gradle/
-mobile/android/app/build/
-mobile/android/build/
-mobile/android/local.properties
-mobile/ios/App/Pods/
-mobile/ios/App/build/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/android/
+mobile/ios/
 *.keystore
 *.jks
+*.p8
+*.p12
+*.mobileprovision
+*.apk
+*.aab

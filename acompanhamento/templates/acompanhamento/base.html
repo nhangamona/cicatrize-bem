@@ -81,24 +81,11 @@
   </div>
 
   <script>
-    // Detectar execução como App Nativo (Capacitor) ou PWA Standalone
+    // Detectar execução como PWA Standalone
     (function() {
-      const isCapacitor = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isCapacitor || isStandalone) {
+      if (isStandalone) {
         document.body.classList.add('is-mobile-app');
-      }
-
-      // Controle do botão voltar do Android dentro do Capacitor
-      if (isCapacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-        window.Capacitor.Plugins.App.addListener('backButton', function({ canGoBack }) {
-          const isRoot = ['/login/', '/paciente/', '/medico/'].includes(window.location.pathname);
-          if (!isRoot && (canGoBack || window.history.length > 1)) {
-            window.history.back();
-          } else {
-            window.Capacitor.Plugins.App.exitApp();
-          }
-        });
       }
 
       // Prompt de instalação PWA (Chrome/Edge Android)
@@ -107,7 +94,7 @@
       const installBtn = document.getElementById('pwa-install-btn');
       const dismissBtn = document.getElementById('pwa-dismiss-btn');
 
-      if (!isCapacitor && !isStandalone && !sessionStorage.getItem('pwaBannerDismissed')) {
+      if (!isStandalone && !sessionStorage.getItem('pwaBannerDismissed')) {
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
           deferredPrompt = e;

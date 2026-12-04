@@ -1,68 +1,56 @@
-# Cicatrize Bem — Versão Mobile (Android & iOS)
+# Cicatrize Bem — Aplicativo Mobile Nativo (React Native / Expo)
 
-Este diretório contém o aplicativo mobile nativo empacotado com **Capacitor**, conectado diretamente ao servidor do **Cicatrize Bem** (`https://cicatrizebem.pythonanywhere.com`).
+Aplicativo nativo Android e iOS desenvolvido em **React Native + Expo (TypeScript)** conectado à API REST do **Cicatrize Bem** (`https://cicatrizebem.pythonanywhere.com/api/`).
 
-- **App ID (Pacote):** `br.pa.uepa.cicatrizebem`
-- **Nome do App:** `Cicatrize Bem`
-- **Plataformas geradas:** `mobile/android` (Android / Google Play) e `mobile/ios` (iPhone / App Store)
-- **Permissões configuradas:** Internet, Câmera e Galeria de Fotos (para envio das fotografias das feridas operatórias)
+- **Pacote Android / iOS:** `br.pa.uepa.cicatrizebem`
+- **Perfis suportados:** **Paciente** (Login, TCLE, Cronograma D0–D28, Câmera + Questionário de Sintomas, Lembretes nativos no celular, Vídeos Educativos, Chat e Perfil) e **Médico** (Painel Clínico, Avaliação com foto/anamnese/parecer/alta, Alertas Clínicos, Cadastro de Pacientes e Cirurgias, Histórico, Chat e Perfil).
 
 ---
 
-## Como gerar o APK para instalar no celular Android
+## 1. Testar no celular agora mesmo (Expo Go)
 
-Você tem **duas formas** simples de gerar o arquivo `.apk`:
-
-### Opção 1: Pelo GitHub Actions (Mais fácil — não precisa instalar Android Studio!)
-O modelo do workflow está pronto em `mobile/github-workflow-build-android-apk.yml`:
-1. No seu repositório no **GitHub**, clique em **Add file → Create new file**.
-2. No nome do arquivo, digite: `.github/workflows/build-android-apk.yml`.
-3. Copie e cole o conteúdo de `mobile/github-workflow-build-android-apk.yml` e clique em **Commit changes**.
-4. Clique na aba **Actions → Build Android APK (Cicatrize Bem) → Run workflow**.
-5. Ao finalizar (~2 minutos), role até a seção **Artifacts** e baixe o arquivo **`CicatrizeBem-Android-APK`**.
-6. Descompacte o `.zip`, envie o `app-debug.apk` para o celular Android e toque nele para instalar!
-
-### Opção 2: Localmente pelo Android Studio (Para testes ou gerar `.aab` da Play Store)
-1. Instale o **Android Studio** (que já inclui Java 17 e Android SDK).
-2. No terminal, dentro da pasta `mobile/`, sincronize o projeto:
+1. Instale o aplicativo gratuito **Expo Go** no seu Android (Play Store) ou iPhone (App Store).
+2. No computador, dentro da pasta `mobile/`, rode:
    ```bash
    cd mobile
    npm install
-   npm run sync:android
-   npm run open:android
+   npm start
    ```
-3. No Android Studio:
-   - **Para testar no celular (APK):** Menu `Build` → `Build Bundle(s) / APK(s)` → `Build APK(s)`.
-   - **Para publicar na Google Play Store (AAB):** Menu `Build` → `Generate Signed Bundle / APK...` → escolha **Android App Bundle (.aab)**.
+3. Escaneie o **QR Code** que aparecerá no terminal com o app **Expo Go** (Android) ou com a Câmera (iPhone).
+
+*(Dica: Para testar contra o servidor Django rodando localmente no seu PC em vez do PythonAnywhere, rode: `EXPO_PUBLIC_API_URL=http://SEU_IP_LOCAL:8000 npm start`.)*
 
 ---
 
-## Como gerar a versão para iPhone (iOS / App Store)
+## 2. Gerar APK (instalação direta) ou AAB (Google Play Store) na nuvem (EAS Build)
 
-Para compilar aplicativos iOS é necessário um **Mac com Xcode**:
+Com o **EAS Build** (serviço oficial gratuito do Expo), você compila o aplicativo Android na nuvem **sem precisar instalar Android Studio**:
+
+1. Crie uma conta gratuita em [https://expo.dev](https://expo.dev).
+2. No terminal, faça login e inicialize o projeto EAS:
+   ```bash
+   cd mobile
+   npx eas-cli login
+   npx eas-cli build:configure
+   ```
+3. **Gerar `.apk` para instalar nos celulares de teste:**
+   ```bash
+   npx eas-cli build --platform android --profile preview
+   ```
+   Ao finalizar, o terminal exibirá um **link e QR Code** para baixar e instalar o `.apk` diretamente no Android!
+4. **Gerar `.aab` (Android App Bundle) para subir na Google Play Store:**
+   ```bash
+   npx eas-cli build --platform android --profile production
+   ```
+   Baixe o arquivo `.aab` gerado e envie no **Google Play Console**.
+
+---
+
+## 3. Antes de usar com o servidor online (PythonAnywhere)
+
+Certifique-se de que o código da nova API (`/api/...`) foi atualizado no PythonAnywhere:
 ```bash
-cd mobile
-npm install
-npm run sync:ios
-npm run open:ios
+cd ~/cicatrize-bem
+git pull origin main
 ```
-No Xcode, selecione sua equipe de desenvolvedor em **Signing & Capabilities** e clique em **Run** (para testar no iPhone conectado) ou `Product` → `Archive` (para enviar à App Store).
-
----
-
-## Instalação rápida sem loja (PWA)
-
-Enquanto não sobe para as lojas, qualquer paciente (Android ou iPhone) também pode instalar o aplicativo diretamente pelo navegador:
-1. Acesse `https://cicatrizebem.pythonanywhere.com` no celular.
-2. **Android (Chrome):** Toque no banner **"Instalar Cicatrize Bem"** no topo da tela (ou menu `⋮` → *"Instalar aplicativo"*).
-3. **iPhone (Safari):** Toque no botão **Compartilhar** (`↑`) → **"Adicionar à Tela de Início"**.
-
----
-
-## Como alterar a URL do servidor (ex.: domínio próprio ou servidor local)
-
-Edite o campo `server.url` no arquivo `mobile/capacitor.config.json` e depois rode:
-```bash
-cd mobile
-npm run sync
-```
+E depois clique no botão verde **Reload** na aba **Web** do PythonAnywhere.
