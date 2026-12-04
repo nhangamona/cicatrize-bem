@@ -1,0 +1,34 @@
+{
+  "appId": "br.pa.uepa.cicatrizebem",
+  "appName": "Cicatrize Bem",
+  "webDir": "www",
+  "server": {
+    "url": "https://cicatrizebem.pythonanywhere.com",
+    "cleartext": false,
+    "allowNavigation": [
+      "cicatrizebem.pythonanywhere.com",
+      "*.pythonanywhere.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#FFFFFF"
+  },
+  "ios": {
+    "backgroundColor": "#FFFFFF",
+    "contentInset": "automatic"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#FFFFFF",
+      "androidScaleType": "CENTER_INSIDE",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "backgroundColor": "#00796B",
+      "style": "DARK"
+    }
+  }
+}

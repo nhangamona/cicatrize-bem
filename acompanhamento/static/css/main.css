@@ -919,13 +919,120 @@ body {
   text-align: right;
 }
 
+/* PWA Install Banner */
+.pwa-install-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #E0F2F1 0%, #F0FDF9 100%);
+  border-bottom: 1px solid #B2DFDB;
+}
+
+.pwa-install-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pwa-install-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #CCFBF1;
+  flex-shrink: 0;
+}
+
+.pwa-install-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--secondary);
+  line-height: 1.2;
+}
+
+.pwa-install-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.pwa-install-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pwa-btn-install {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pwa-btn-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+/* Native App & Real Mobile adjustments */
+body.is-mobile-app .status-bar {
+  display: none !important;
+}
+
+body.is-mobile-app .app-container {
+  background-color: #FFFFFF;
+}
+
+body.is-mobile-app .mobile-frame,
+body.is-mobile-app .web-frame {
+  box-shadow: none;
+  max-width: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+body.is-mobile-app .bottom-nav {
+  max-width: 100%;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+body.is-mobile-app .app-content {
+  padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (display-mode: standalone) {
+  .status-bar {
+    display: none !important;
+  }
+}
+
 /* Responsive adjustments */
 @media (max-width: 640px) {
+  .status-bar {
+    display: none !important;
+  }
   .app-container {
     background-color: #FFFFFF;
   }
   .mobile-frame, .web-frame {
     box-shadow: none;
     max-width: 100%;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .bottom-nav {
+    max-width: 100%;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .app-content {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
   }
 }

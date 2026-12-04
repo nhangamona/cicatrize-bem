@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cicatrize Bem</string>
+    <string name="title_activity_main">Cicatrize Bem</string>
+    <string name="package_name">br.pa.uepa.cicatrizebem</string>
+    <string name="custom_url_scheme">br.pa.uepa.cicatrizebem</string>
+</resources>

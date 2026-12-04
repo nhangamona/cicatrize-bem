@@ -3,7 +3,7 @@
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>{% block title %}Cicatrize Bem — Telemonitoramento Dermatológico{% endblock %}</title>
   
   <!-- PWA Metadata & Manifest -->
@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CicatrizeBem">
-  <link rel="apple-touch-icon" href="{% static 'img/logo_cicatrizebem.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/icon-192.png' %}">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="{% static 'img/logo_cicatrizebem.png' %}">
+  <link rel="icon" type="image/png" href="{% static 'img/icon-192.png' %}">
   
   <!-- CSS -->
   <link rel="stylesheet" href="{% static 'css/main.css' %}">
@@ -56,6 +56,21 @@
         </div>
       {% endif %}
 
+      <!-- Banner discreto de instalação do App (PWA) -->
+      <div id="pwa-install-banner" class="pwa-install-banner" style="display: none;">
+        <div class="pwa-install-info">
+          <img src="{% static 'img/icon-192.png' %}" alt="Cicatrize Bem" class="pwa-install-icon">
+          <div>
+            <div class="pwa-install-title">Instalar Cicatrize Bem</div>
+            <div class="pwa-install-sub">Acesse como aplicativo na tela inicial</div>
+          </div>
+        </div>
+        <div class="pwa-install-actions">
+          <button type="button" id="pwa-install-btn" class="pwa-btn-install">Instalar</button>
+          <button type="button" id="pwa-dismiss-btn" class="pwa-btn-close" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+
       <!-- Page Content -->
       {% block content %}{% endblock %}
 
@@ -66,7 +81,59 @@
   </div>
 
   <script>
-    // Atualizar relógio no cabeçalho
+    // Detectar execução como App Nativo (Capacitor) ou PWA Standalone
+    (function() {
+      const isCapacitor = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isCapacitor || isStandalone) {
+        document.body.classList.add('is-mobile-app');
+      }
+
+      // Controle do botão voltar do Android dentro do Capacitor
+      if (isCapacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.addListener('backButton', function({ canGoBack }) {
+          const isRoot = ['/login/', '/paciente/', '/medico/'].includes(window.location.pathname);
+          if (!isRoot && (canGoBack || window.history.length > 1)) {
+            window.history.back();
+          } else {
+            window.Capacitor.Plugins.App.exitApp();
+          }
+        });
+      }
+
+      // Prompt de instalação PWA (Chrome/Edge Android)
+      let deferredPrompt = null;
+      const banner = document.getElementById('pwa-install-banner');
+      const installBtn = document.getElementById('pwa-install-btn');
+      const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+      if (!isCapacitor && !isStandalone && !sessionStorage.getItem('pwaBannerDismissed')) {
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          if (banner) banner.style.display = 'flex';
+        });
+      }
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          if (banner) banner.style.display = 'none';
+        });
+      }
+
+      if (dismissBtn) {
+        dismissBtn.addEventListener('click', () => {
+          sessionStorage.setItem('pwaBannerDismissed', '1');
+          if (banner) banner.style.display = 'none';
+        });
+      }
+    })();
+
+    // Atualizar relógio no cabeçalho (apenas visualização desktop)
     function updateClock() {
       const now = new Date();
       const hours = String(now.getHours()).padStart(2, '0');

@@ -1,9 +1,11 @@
 // Cicatrize Bem - Service Worker para PWA
-const CACHE_NAME = 'cicatrizebem-v1';
+const CACHE_NAME = 'cicatrizebem-v2';
 const STATIC_ASSETS = [
   '/login/',
   '/static/css/main.css',
   '/static/img/logo_cicatrizebem.png',
+  '/static/img/icon-192.png',
+  '/static/img/icon-512.png',
   '/static/img/logo_uepa.png',
   '/static/img/logo_cipe.png',
   '/static/manifest.json'
